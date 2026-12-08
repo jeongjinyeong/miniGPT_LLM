@@ -97,6 +97,25 @@ def prepare_for_classification(model, num_classes=2):
 
     out_head를 교체하면 이 model로는 더 이상 다음 token을 생성할 수 없습니다.
     """
+    
+    for param in model.parameters():
+        param.requires_grad=False
+    
+    # print(model.out_head.in_features) .in_features는 입력층의 크기를 알 수 있다.
+    emb_dim = model.out_head.in_features
+    
+        
+    model.out_head = torch.nn.Linear(emb_dim, num_classes, bias=False)
+    
+    # 트랜스포머 블록 중 마지막 블록만 학습 가능
+    for param in model.trf_blocks[-1].parameters():
+        param.requires_grad=True
+    # 마지막 층 정규화 학습 가능
+    for param in model.final_norm.parameters():
+        param.requires_grad=True
+    
+    return model
+    
     raise NotImplementedError("prepare_for_classification을 구현하세요.")
 
 
@@ -119,6 +138,24 @@ def last_token_logits(model, input_batch, pad_token_id=0):
         뒤쪽이 <pad>로 채워져 있으면 padding 자리를 읽게 됩니다.
         같은 문장인데 padding 길이만 달라도 결과가 바뀝니다. 테스트가 이걸 잡습니다.
     """
+    
+    logits = model.forward(input_batch)
+    
+    # input_batch에서 pad_token_id가 아닌 것 tensor([[True, True, True, False, False, False]])
+    # print((input_batch != pad_token_id))
+    # 합 tensor([3]) dim=1 왜?
+    # print((input_batch != pad_token_id).sum(dim=1))
+    # 마지막 유효 토큰은 합에서 -1 한 것이므로
+    # print((input_batch != pad_token_id).sum(dim=1) - 1)
+    # 모든 토큰이 <pad>이면 -1이 나오므로 최소값 0으로 설정
+    # print(((input_batch != pad_token_id).sum(dim=1) - 1).clamp(min=0))
+    
+    last = ((input_batch != pad_token_id).sum(dim=1) - 1).clamp(min=0)
+    
+    # print(len(input_batch))
+    
+    return logits[range(len(input_batch)), last]
+    
     raise NotImplementedError("last_token_logits를 구현하세요.")
 
 
