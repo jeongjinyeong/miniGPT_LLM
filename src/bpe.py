@@ -32,11 +32,10 @@ def get_pair_counts(ids: list[int]) -> dict[tuple[int, int], int]:
     counts = {}
     
     for i in zip(ids, ids[1:]):
-        count = 0
-        for k in zip(ids, ids[1:]):
-            if i == k: count += 1
-        
-        counts[i] = count
+        # count = 0
+        # for k in zip(ids, ids[1:]):
+        #     if i == k: count += 1
+        counts[i] = counts.get(i, 0) + 1
     
     return counts
     raise NotImplementedError("get_pair_counts를 구현하세요.")
@@ -124,6 +123,7 @@ class BPETokenizer:
         ids = [b + BYTE_OFFSET for b in corpus.encode("utf-8")]
         while len(self.id_to_token) < self.vocab_size:
             counts = get_pair_counts(ids)
+            if not counts: break
             key = lambda p: (counts[p], -p[0], -p[1])
             max_pair = max(counts, key=key) # 빈도수가 가장 많은 인접한 id들
             if counts[max_pair] < 2: break

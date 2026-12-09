@@ -165,7 +165,8 @@ def generate_text_simple(model, idx, max_new_tokens, context_size):
     """
     
     for _ in range(max_new_tokens):
-        logits = model.forward(idx[:, -context_size:])
+        with torch.no_grad():
+            logits = model(idx[:, -context_size:])
         logits = logits[:,-1,:]
         idx_next = torch.argmax(logits, dim=-1, keepdim=True)
         idx = torch.cat((idx, idx_next), dim=1)
