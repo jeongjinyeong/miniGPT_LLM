@@ -122,8 +122,8 @@ text를 UTF-8 기본 바이트들과 BPE를 활용해 토큰화 하고 context_l
     ```
 
     mask를 켜면 대각선 위쪽 weight의 최댓값이 0.0이고 각 행의 합은 1.0입니다. 끄면 대각선 위쪽에 최대 0.42의 weight가 생깁니다. 마지막 행은 가릴 미래가 없어 두 경우가 같습니다.
-  - 미래 token 변경(T=8에서 위치 5~7만 교체): mask를 켜면 위치 0~4 출력의 최대 차이가 **0.00**, 바꾼 위치 5~7은 0.198만큼 달라집니다. mask를 끄면 위치 0~4도 0.119만큼 달라집니다.
-  - `GPTModel` 전체(Smoke)에서도 위치 8~11의 token을 바꿨을 때 위치 0~7 logits의 차이가 **0.00**입니다. block과 norm을 모두 거쳐도 미래 정보가 과거로 새지 않습니다.
+  - 미래 token 변경(T=8에서 위치 5\~7만 교체): mask를 켜면 위치 0\~4 출력의 최대 차이가 **0.00**, 바꾼 위치 5\~7은 0.198만큼 달라집니다. mask를 끄면 위치 0\~4도 0.119만큼 달라집니다.
+  - `GPTModel` 전체(Smoke)에서도 위치 8\~11의 token을 바꿨을 때 위치 0\~7 logits의 차이가 **0.00**입니다. block과 norm을 모두 거쳐도 미래 정보가 과거로 새지 않습니다.
 - tiny-batch overfit: 초기 loss **5.850** -> 최종 loss **0.0030** (**200** step, batch (2, 8), lr 3e-3). 50 step에서 이미 0.013입니다. 초기 대비 0.05%로, forward부터 optimizer까지 계산 graph가 연결되어 있음을 알 수 있다.
 ![tiny batch overfit 결과](data/tiny_batch_overfit.png)
 - temperature & top-K sampling: greedy, temperature 0.8, temperature 0.8 + top-20 출력 결과
