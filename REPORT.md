@@ -148,8 +148,6 @@ text를 UTF-8 기본 바이트들과 BPE를 활용해 토큰화 하고 context_l
   ![Light loss](data/loss_compare_light.png)
   ![Basic Loss](data/loss_compare_basic.png)
 
-- `data/*.png`는 `.gitignore` 대상이라 저장소에 올라가지 않습니다. 제출할 때 이미지를 따로 첨부해야 합니다.
-
   | | Smoke | Light | Basic |
   |---|---:|---:|---:|
   | 검증 텍스트 글자 수 | 1,000 | 10,000 | 121,314 |
